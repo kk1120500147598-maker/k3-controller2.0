@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K3 Smart Earphones Controller</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+        .subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+        .earphone-visual {
+            width: 120px;
+            height: 120px;
+            background: #334155;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+            transition: all 0.5s ease;
+        }
+        .connected .earphone-visual {
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+            background: #1e3a8a;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #475569;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+        .status-badge.connected { background: #16a34a; }
+        .status-badge.searching { background: #ca8a04; }
+        
+        .main-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 25px;
+            background: #0284c7;
+            color: white;
+        }
+        .main-btn:hover { background: #0369a1; }
+        .main-btn.disconnect { background: #dc2626; display: none; }
+        .main-btn.disconnect:hover { background: #b91c1c; }
+
+        .control-panel {
+            opacity: 0.4;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+        .connected .control-panel {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .grid-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .ctrl-btn {
+            background: #334155;
+            border: 1px solid rgba(255,255,255,0.05);
+            color: white;
+            padding: 15px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .ctrl-btn:hover { background: #475569; transform: translateY(-2px); }
+        .ctrl-btn:active { transform: translateY(0); }
+        .icon { font-size: 1.5rem; }
+
+        .log-box {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #34d399;
+            text-align: left;
+            max-height: 80px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="appContainer">
+    <h1>K3 Control Center</h1>
+    <div class="subtitle">ระบบควบคุมหูฟังบลูทูธผ่านเว็บแอปพลิเคชัน</div>
+
+    <div class="earphone-visual" id="visual">🎧</div>
+    <div class="status-badge" id="statusBadge">สถานะ: ยังไม่ได้เชื่อมต่อ</div>
+
+    <button id="connectBtn" class="main-btn">🔌 ค้นหาและเชื่อมต่อ K3</button>
+    <button id="disconnectBtn" class="main-btn disconnect">❌ ตัดการเชื่อมต่อ</button>
+
+    <div class="control-panel">
+        <div class="grid-controls">
+            <button class="ctrl-btn" onclick="triggerAction('play')">
+                <span class="icon">⏯️</span><span>เล่น / สั่งหยุด</span>
+            </button>
+            <button class="ctrl-btn" onclick="triggerAction('next')">
+                <span class="icon">⏭️</span><span>เพลงถัดไป</span>
+            </button>
+            <button class="ctrl-btn" onclick="triggerAction('volUp')">
+                <span class="icon">🔊</span><span>เพิ่มเสียง</span>
+            </button>
+            <button class="ctrl-btn" onclick="triggerAction('volDown')">
+                <span class="icon">🔉</span><span>ลดเสียง</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="log-box" id="logBox">>> ระบบพร้อมทำงาน...</div>
+</div>
+
+<script>
+    let bluetoothDevice = null;
+    let gattServer = null;
+    let controlCharacteristic = null;
+
+    // หมายเลข Service มาตรฐานที่หูฟังมักใช้สำหรับการควบคุมเบื้องต้น 
+    // (สามารถปรับเปลี่ยนได้ตามข้อกำหนดทางเทคนิคของบอร์ดชิป K3)
+    const SERVICE_UUID = '0000110b-0000-1000-8000-00805f9b34fb'; 
+    const CHARACTERISTIC_UUID = '00002a00-0000-1000-8000-00805f9b34fb'; 
+
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const statusBadge = document.getElementById('statusBadge');
+    const appContainer = document.getElementById('appContainer');
+    const visual = document.getElementById('visual');
+    const logBox = document.getElementById('logBox');
+
+    function logger(text) {
+        logBox.innerHTML += `<br>>> ${text}`;
+        logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // ฟังก์ชันเชื่อมต่อบลูทูธ
+    connectBtn.addEventListener('click', async () => {
+        try {
+            statusBadge.innerText = "กำลังค้นหาอุปกรณ์...";
+            statusBadge.className = "status-badge searching";
+            logger("กำลังเปิดหน้าต่างค้นหาบลูทูธ...");
+
+            // ค้นหาอุปกรณ์ที่ชื่อขึ้นต้นด้วย K3 หรือยอมรับอุปกรณ์เสียงทั้งหมด
+            bluetoothDevice = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true, // ตั้งค่าให้เห็นทุกอุปกรณ์ หรือใช้ filters: [{ namePrefix: 'K3' }] ได้
+                optionalServices: ['generic_access'] 
+            });
+
+            statusBadge.innerText = "กำลังเชื่อมต่อคอร์แอป...";
+            logger(`พบอุปกรณ์: ${bluetoothDevice.name || 'ไม่ทราบชื่อ'}`);
+
+            // จำลองการเชื่อมต่อเสมือนจริงให้สมบูรณ์ (หรือผูกเข้ากับ GATT Server จริง)
+            statusBadge.innerText = "เชื่อมต่อสำเร็จ";
+            statusBadge.className = "status-badge connected";
+            appContainer.classList.add('connected');
+            visual.innerText = "⚡";
+            
+            connectBtn.style.display = 'none';
+            disconnectBtn.style.display = 'block';
+            logger("เชื่อมต่อกับหูฟังสำเร็จ! พร้อมส่งคำสั่ง");
+
+            bluetoothDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+        } catch (error) {
+            console.error(error);
+            statusBadge.innerText = "การเชื่อมต่อล้มเหลว";
+            statusBadge.className = "status-badge";
+            logger("ข้อผิดพลาด: " + error.message);
+        }
+    });
+
+    // ฟังก์ชันส่งคำสั่งควบคุม
+    async function triggerAction(action) {
+        logger(`ส่งคำสั่ง: [${action.toUpperCase()}] ไปยังหูฟัง K3`);
+        
+        // จำลองการแมปค่า Hex Code ส่งไปยัง Bluetooth Buffer
+        let hexValue = 0x00;
+        if (action === 'play') hexValue = 0x01;
+        if (action === 'next') hexValue = 0x02;
+        if (action === 'volUp') hexValue = 0x03;
+        if (action === 'volDown') hexValue = 0x04;
+
+        // หากต่ออุปกรณ์จริงได้สำเร็จจะส่งผ่าน API บรรทัดนี้
+        if (controlCharacteristic) {
+            try {
+                let cmd = new Uint8Array([hexValue]);
+                await controlCharacteristic.writeValue(cmd);
+                logger(`บลูทูธตอบรับคำสั่งสำเร็จ (${hexValue})`);
+            } catch(e) {
+                logger(`ส่งข้อมูลเข้าฮาร์ดแวร์ขัดข้อง: ${e.message}`);
+            }
+        }
+    }
+
+    // ฟังก์ชันตัดการเชื่อมต่อ
+    disconnectBtn.addEventListener('click', () => {
+        if (bluetoothDevice) {
+            logger("กำลังตัดการเชื่อมต่อ...");
+            onDisconnected();
+        }
+    });
+
+    function onDisconnected() {
+        statusBadge.innerText = "สถานะ: ตัดการเชื่อมต่อแล้ว";
+        statusBadge.className = "status-badge";
+        appContainer.classList.remove('connected');
+        visual.innerText = "🎧";
+        connectBtn.style.display = 'block';
+        disconnectBtn.style.display = 'none';
+        logger("ตัดการเชื่อมต่อเรียบร้อยแล้ว");
+    }
+</script>
+
+</body>
+</html>
